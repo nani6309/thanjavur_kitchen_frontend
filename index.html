@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:wght@100..900&family=Fira+Code:wght@300..700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+    <style type="text/tailwindcss">
+      @import "tailwindcss";
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-tertiary: var(--tertiary);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-destructive: var(--destructive);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --font-family-sans: var(--font-sans);
+        --font-family-heading: var(--font-heading);
+      }
+      :root { --radius: 1rem;
+        --foreground: #F5F5DC;
+        --secondary: #1A3A2A;
+        --primary: #D4AF37;
+        --card: #0A2619;
+        --tertiary: #D32F2F;
+        --background: #051C12;
+        --border: #1A3A2A;
+        --ring: #D4AF37;
+        --accent: #D4AF37; }
+              /* 🔥 ANIMATED POPUP STYLES */
+      .popup-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.7);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .popup-overlay.show {
+        opacity: 1;
+        visibility: visible;
+      }
+      .popup-container {
+        background: var(--card);
+        border: 2px solid var(--border);
+        border-radius: 2rem;
+        padding: 3rem 2rem;
+        max-width: 450px;
+        width: 90%;
+        text-align: center;
+        transform: scale(0.7) translateY(50px);
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      }
+      .popup-overlay.show .popup-container {
+        transform: scale(1) translateY(0);
+      }
+      .popup-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        margin: 0 auto 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      }
+      .success .popup-icon { background: linear-gradient(135deg, #D4AF37, #F4D03F); color: #051C12; }
+      .error .popup-icon { background: linear-gradient(135deg, #D32F2F, #EF5350); color: white; }
+      .popup-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem; font-family: var(--font-heading); }
+      .success .popup-title { color: var(--primary); }
+      .error .popup-title { color: var(--destructive); }
+      .popup-message { color: var(--muted-foreground); font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem; }
+      .popup-btn {
+        background: var(--primary);
+        color: var(--background);
+        border: none;
+        padding: 1rem 2.5rem;
+        border-radius: 2rem;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.4);
+      }
+      .popup-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px -10px rgba(212, 175, 55, 0.6);
+      }
+      @keyframes bounceIn {
+        0% { transform: scale(0.3); opacity: 0; }
+        50% { transform: scale(1.05); }
+        70% { transform: scale(0.9); }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+      }
+      .error .popup-container.shake {
+        animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+      }
+
+      /* 🔥 MODERN CALENDAR STYLE */
+      input[type="datetime-local"] {
+        color-scheme: dark;
+      }
+
+      input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        filter: invert(1) sepia(1) saturate(5) hue-rotate(10deg);
+        cursor: pointer;
+        opacity: 0.8;
+      }
+
+      input[type="datetime-local"]:hover::-webkit-calendar-picker-indicator {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+
+      input[type="datetime-local"]:focus {
+        box-shadow: 0 0 10px rgba(212,175,55,0.5);
+      }
+    </style>
+  </head>
+  <body>
+<div class="min-h-screen w-full bg-background text-foreground flex flex-col relative overflow-x-hidden font-sans">
+  <!-- Interactive Floating Background Elements -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute top-20 left-10 opacity-20 animate-bounce transition-transform duration-[10000ms] ease-in-out">
+      <iconify-icon icon="lucide:coffee" class="text-primary text-6xl rotate-12"></iconify-icon>
+    </div>
+    <div class="absolute bottom-40 right-20 opacity-10 animate-pulse">
+      <iconify-icon icon="lucide:flame" class="text-tertiary text-8xl"></iconify-icon>
+    </div>
+    <div class="absolute top-1/2 left-1/4 opacity-10">
+      <iconify-icon icon="lucide:leaf" class="text-primary text-9xl -rotate-45"></iconify-icon>
+    </div>
+    <div class="absolute top-1/3 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-1/4 left-1/3 w-64 h-64 bg-tertiary/5 rounded-full blur-[100px]"></div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <nav class="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+        <span class="text-background font-heading font-bold text-xl">TK</span>
+      </div>
+      <h1 class="text-xl font-heading font-bold tracking-tight text-primary uppercase">Thanjavur Kitchen</h1>
+    </div>
+    <div class="hidden md:flex items-center gap-8 font-medium uppercase text-xs tracking-widest">
+      <a href="#home" class="hover:text-primary transition-colors">Home</a>
+      <a href="#about" class="hover:text-primary transition-colors">Heritage</a>
+      <a href="#menu" class="hover:text-primary transition-colors">Menu</a>
+      <a href="#gallery" class="hover:text-primary transition-colors">Gallery</a>
+      <a href="#contact" class="hover:text-primary transition-colors">Contact</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="https://wa.me/918296386428" target="_blank" class="bg-primary text-background px-5 py-2 rounded-full font-bold text-sm hover:scale-105 transition-transform flex items-center gap-2">
+        <iconify-icon icon="lucide:message-circle"></iconify-icon> WHATSAPP US
+      </a>
+      <button class="md:hidden text-primary text-2xl">
+        <iconify-icon icon="lucide:menu"></iconify-icon>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-6 pt-20">
+    <div class="absolute inset-0 z-0">
+      <img src="https://uxmagic.blob.core.windows.net/public/agent-images/hero-thali-1776143079484-21c68w0npad.png" alt="South Indian Feast" class="w-full h-full object-cover opacity-40 grayscale-[20%]">
+      <div class="absolute inset-0 bg-gradient-to-b from-background/60 via-background/20 to-background"></div>
+    </div>
+    
+    <div class="relative z-10 max-w-4xl mx-auto space-y-6">
+      <span class="inline-block px-4 py-1 border border-primary/30 rounded-full text-primary text-xs tracking-[0.3em] font-bold uppercase animate-fade-in">Est. 1982 • Authentic Tamil Nadu</span>
+      <h2 class="text-5xl md:text-8xl font-heading font-bold text-foreground leading-tight">Authentic Flavors in <br><span class="text-primary italic">Every Bite</span></h2>
+      <p class="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">Experience the rich culinary heritage of Thanjavur at Sarjapur Road. Traditional recipes, fresh ingredients, and the warmth of South Indian hospitality.</p>
+      
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
+        <a href="#menu" class="w-full sm:w-auto px-8 py-4 bg-primary text-background font-bold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
+          VIEW MENU <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+        </a>
+        <a href="#contact" class="w-full sm:w-auto px-8 py-4 border border-primary/50 text-primary font-bold rounded-xl hover:bg-primary/10 transition-all flex items-center justify-center">RESERVE A TABLE</a>
+      </div>
+    </div>
+    
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+      <iconify-icon icon="lucide:arrow-down" class="text-primary text-2xl"></iconify-icon>
+    </div>
+  </section>
+
+  <!-- Heritage Section -->
+  <section id="about" class="py-24 px-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+    <div class="relative group">
+      <div class="absolute -inset-4 bg-primary/10 rounded-3xl blur-2xl group-hover:bg-primary/20 transition-all"></div>
+      <div class="relative aspect-square rounded-3xl overflow-hidden border border-border shadow-2xl">
+        <img src="https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=800" alt="Traditional Spices" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+      </div>
+      <div class="absolute -bottom-8 -right-8 bg-card border border-border p-6 rounded-2xl shadow-xl hidden md:block max-w-xs">
+        <div class="flex items-center gap-3 mb-2">
+          <iconify-icon icon="lucide:award" class="text-primary text-3xl"></iconify-icon>
+          <span class="font-bold text-primary">Award Winning</span>
+        </div>
+        <p class="text-sm text-muted-foreground italic">&quot;The most authentic Ghee Podi Idli in Bangalore.&quot; - Food Critics</p>
+      </div>
+    </div>
+    
+    <div class="space-y-8">
+      <div class="space-y-2">
+        <h3 class="text-primary font-bold tracking-widest text-sm uppercase">Our Story</h3>
+        <h2 class="text-4xl md:text-5xl font-heading font-bold">A Legacy of Spices & Tradition</h2>
+      </div>
+      <p class="text-muted-foreground text-lg leading-relaxed">Our journey began in the heart of Thanjavur, where recipes were passed down through generations. Today, we bring those same untouched flavors to Sarjapur Road, using stone-ground batters and hand-picked spices from Tamil Nadu&#39;s finest plantations.</p>
+      
+      <div class="grid grid-cols-2 gap-6 pt-4">
+        <div class="p-4 bg-card rounded-2xl border border-border">
+          <iconify-icon icon="lucide:leaf" class="text-primary text-3xl mb-3"></iconify-icon>
+          <h4 class="font-bold mb-1">100% Fresh</h4>
+          <p class="text-xs text-muted-foreground">No preservatives, only pure ingredients.</p>
+        </div>
+        <div class="p-4 bg-card rounded-2xl border border-border">
+          <iconify-icon icon="lucide:flame" class="text-tertiary text-3xl mb-3"></iconify-icon>
+          <h4 class="font-bold mb-1">Slow Cooked</h4>
+          <p class="text-xs text-muted-foreground">Traditional methods for deep flavor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Dishes Section -->
+  <section class="py-24 bg-secondary/30">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row items-end justify-between mb-12 gap-6">
+        <div class="space-y-2">
+          <h3 class="text-primary font-bold tracking-widest text-sm uppercase">Chef&#39;s Specials</h3>
+          <h2 class="text-4xl font-heading font-bold">Most Loved Dishes</h2>
+        </div>
+        <a href="#menu" class="text-primary font-bold flex items-center gap-2 group">
+          EXPLORE FULL MENU <iconify-icon icon="lucide:arrow-right" class="group-hover:translate-x-1 transition-transform"></iconify-icon>
+        </a>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Dish Card 1 -->
+        <div class="group bg-card border border-border rounded-3xl overflow-hidden hover:border-primary/50 transition-all hover:-translate-y-2 duration-300">
+          <div class="h-48 overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" alt="Ghee Podi Idli" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+            <div class="absolute top-3 right-3 bg-tertiary text-white text-[10px] font-bold px-2 py-1 rounded-full uppercase">Best Seller</div>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="flex justify-between items-start">
+              <h4 class="font-heading font-bold text-xl">Ghee Podi Idli</h4>
+              <span class="text-primary font-bold">₹220</span>
+            </div>
+            <p class="text-sm text-muted-foreground line-clamp-2">Soft button idlis tossed in aromatic gunpowder and pure desi ghee.</p>
+            <a href="https://wa.me/918296386428" target="_blank" class="w-full py-3 rounded-xl bg-secondary hover:bg-primary hover:text-background transition-colors font-bold text-sm flex items-center justify-center gap-2">
+              ENQUIRE ON WHATSAPP <iconify-icon icon="lucide:message-circle"></iconify-icon>
+            </a>
+          </div>
+        </div>
+
+        <!-- Dish Card 2 -->
+        <div class="group bg-card border border-border rounded-3xl overflow-hidden hover:border-primary/50 transition-all hover:-translate-y-2 duration-300">
+          <div class="h-48 overflow-hidden relative">
+            <img src="assets/paneer-biryani.png" alt="Paneer Biryani" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="flex justify-between items-start">
+              <h4 class="font-heading font-bold text-xl">Paneer Biryani</h4>
+              <span class="text-primary font-bold">₹380</span>
+            </div>
+            <p class="text-sm text-muted-foreground line-clamp-2">Seeraga Samba rice cooked with marinated paneer and traditional spices.</p>
+            <a href="https://wa.me/918296386428" target="_blank" class="w-full py-3 rounded-xl bg-secondary hover:bg-primary hover:text-background transition-colors font-bold text-sm flex items-center justify-center gap-2">
+              ENQUIRE ON WHATSAPP <iconify-icon icon="lucide:message-circle"></iconify-icon>
+            </a>
+          </div>
+        </div>
+
+        <!-- Dish Card 3 -->
+        <div class="group bg-card border border-border rounded-3xl overflow-hidden hover:border-primary/50 transition-all hover:-translate-y-2 duration-300">
+          <div class="h-48 overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&q=80&w=400" alt="Masala Dosa" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="flex justify-between items-start">
+              <h4 class="font-heading font-bold text-xl">Masala Dosa</h4>
+              <span class="text-primary font-bold">₹180</span>
+            </div>
+
+
+            <p class="text-sm text-muted-foreground line-clamp-2">Crispy golden crepe filled with spiced potato masala and served with 3 chutneys.</p>
+            <a href="https://wa.me/918296386428" target="_blank" class="w-full py-3 rounded-xl bg-secondary hover:bg-primary hover:text-background transition-colors font-bold text-sm flex items-center justify-center gap-2">
+              ENQUIRE ON WHATSAPP <iconify-icon icon="lucide:message-circle"></iconify-icon>
+            </a>
+          </div>
+        </div>
+
+        <!-- Dish Card 4 -->
+        <div class="group bg-card border border-border rounded-3xl overflow-hidden hover:border-primary/50 transition-all hover:-translate-y-2 duration-300">
+          <div class="h-48 overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" alt="Neer Dosa" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="flex justify-between items-start">
+              <h4 class="font-heading font-bold text-xl">Neer Dosa</h4>
+              <span class="text-primary font-bold">₹240</span>
+            </div>
+            <p class="text-sm text-muted-foreground line-clamp-2">Lacy, paper-thin rice crepes served with coconut milk and spicy chutney.</p>
+            <a href="https://wa.me/918296386428" target="_blank" class="w-full py-3 rounded-xl bg-secondary hover:bg-primary hover:text-background transition-colors font-bold text-sm flex items-center justify-center gap-2">
+              ENQUIRE ON WHATSAPP <iconify-icon icon="lucide:message-circle"></iconify-icon>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <!-- 🔥 GALLERY SECTION - NEWLY ADDED -->
+  <section id="gallery" class="py-24 bg-gradient-to-b from-secondary/20 to-background/50">
+    <div class="max-w-7xl mx-auto px-6">
+      <!-- Gallery Header -->
+      <div class="text-center space-y-4 mb-20">
+        <h3 class="text-primary font-bold tracking-widest text-sm uppercase">Visual Feast</h3>
+        <h2 class="text-5xl md:text-6xl font-heading font-bold text-foreground">Our Kitchen Gallery</h2>
+        <p class="text-muted-foreground text-lg max-w-2xl mx-auto">A glimpse into the authentic Thanjavur flavors that delight every palate</p>
+      </div>
+
+      <!-- Gallery Grid - FULL WIDTH & CENTERED -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        
+        <!-- MAIN HIGHLIGHT IMAGE - CENTERED & LARGER -->
+        <div class="relative col-span-1 md:col-span-2 lg:col-span-3 group cursor-pointer mx-auto max-w-4xl">
+          <div class="relative overflow-hidden rounded-3xl shadow-2xl border-4 border-primary/30 hover:border-primary/70 transition-all duration-500 hover:shadow-3xl hover:scale-[1.02]">
+            <img 
+              src="assets/26199d880d2d3f773c9d6ac765181370.avif" 
+              alt="Thanjavur Kitchen Gallery" 
+              class="w-full h-[500px] md:h-[600px] object-cover group-hover:scale-110 transition-transform duration-700"
+              loading="lazy"
+            >
+            <!-- Overlay Effect -->
+            <div class="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500"></div>
+            <!-- Hover Text -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-center opacity-0 group-hover:opacity-100 transition-all duration-500">
+              <h4 class="text-2xl font-heading font-bold text-primary mb-2">Signature Thali</h4>
+              <p class="text-white/90 text-sm">Authentic Thanjavur platter experience</p>
+            </div>
+          </div>
+        </div>
+  </section>
+
+  <!-- Menu Section -->
+  <section id="menu" class="py-24 max-w-7xl mx-auto px-6">
+    <div class="text-center space-y-4 mb-16">
+      <h2 class="text-5xl font-heading font-bold">Our Curated Menu</h2>
+      <div class="flex flex-wrap justify-center gap-3 pt-6">
+        <div class="flex flex-wrap justify-center gap-3 pt-6">
+
+  <button class="px-6 py-2 bg-primary text-background rounded-full font-bold text-sm cursor-pointer hover:scale-105 hover:shadow-lg transition-all">
+    ALL DISHES
+  </button>
+
+  <button class="px-6 py-2 border border-border rounded-full font-bold text-sm cursor-pointer hover:border-primary hover:text-primary hover:scale-105 transition-all">
+    BREAKFAST
+  </button>
+
+  <button class="px-6 py-2 border border-border rounded-full font-bold text-sm cursor-pointer hover:border-primary hover:text-primary hover:scale-105 transition-all">
+    MAIN COURSE
+  </button>
+
+  <button class="px-6 py-2 border border-border rounded-full font-bold text-sm cursor-pointer hover:border-primary hover:text-primary hover:scale-105 transition-all">
+    SNACKS
+  </button>
+
+  <button class="px-6 py-2 border border-border rounded-full font-bold text-sm cursor-pointer hover:border-primary hover:text-primary hover:scale-105 transition-all">
+    BEVERAGES
+  </button>
+
+</div>
+      </div>
+    </div>
+
+    <!-- Dynamic Menu Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Item 1 -->
+      <div class="flex gap-4 p-4 rounded-2xl hover:bg-secondary/50 transition-colors group">
+        <div class="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
+          <img src="https://images.unsplash.com/photo-1516714435131-44d6b64dc6a2?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-grow flex flex-col justify-center">
+          <div class="flex justify-between items-center mb-1">
+            <h5 class="font-bold text-lg">Medu Vada (2 pcs)</h5>
+            <span class="text-primary font-bold">₹140</span>
+          </div>
+          <p class="text-xs text-muted-foreground mb-2">Crispy lentil donuts with sambar.</p>
+          <a href="https://wa.me/918296386428" target="_blank" class="text-primary text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 group-hover:translate-x-1 transition-transform">ORDER VIA WHATSAPP <iconify-icon icon="lucide:message-circle"></iconify-icon></a>
+        </div>
+      </div>
+      <!-- Item 2 -->
+      <div class="flex gap-4 p-4 rounded-2xl hover:bg-secondary/50 transition-colors group">
+        <div class="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
+          <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-grow flex flex-col justify-center">
+          <div class="flex justify-between items-center mb-1">
+            <h5 class="font-bold text-lg">Filter Coffee</h5>
+            <span class="text-primary font-bold">₹90</span>
+          </div>
+          <p class="text-xs text-muted-foreground mb-2">Traditional Kumbakonam style.</p>
+          <a href="https://wa.me/918296386428" target="_blank" class="text-primary text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 group-hover:translate-x-1 transition-transform">ORDER VIA WHATSAPP <iconify-icon icon="lucide:message-circle"></iconify-icon></a>
+        </div>
+      </div>
+      <!-- Item 3 -->
+      <div class="flex gap-4 p-4 rounded-2xl hover:bg-secondary/50 transition-colors group">
+        <div class="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
+          <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-grow flex flex-col justify-center">
+          <div class="flex justify-between items-center mb-1">
+            <h5 class="font-bold text-lg">Thanjavur Meals</h5>
+            <span class="text-primary font-bold">₹450</span>
+          </div>
+          <p class="text-xs text-muted-foreground mb-2">Full course unlimited feast.</p>
+          <a href="https://wa.me/918296386428" target="_blank" class="text-primary text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 group-hover:translate-x-1 transition-transform">ORDER VIA WHATSAPP <iconify-icon icon="lucide:message-circle"></iconify-icon></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google Map Section -->
+  <section class="w-full h-[450px] bg-secondary/20 relative overflow-hidden">
+
+  <!-- CLICKABLE OVERLAY -->
+  <a href="https://share.google/MKo7kPDtCvRlp8fqt" target="_blank" 
+     class="absolute inset-0 z-10 cursor-pointer"></a>
+
+  <!-- MAP -->
+  <iframe 
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.750212456453!2d77.6766463!3d12.9237197!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1398858e235d%3A0x8673f47c9454157!2sSarjapur%20Main%20Rd%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1710000000000!5m2!1sen!2sin"
+    width="100%" 
+    height="100%" 
+    style="border:0;" 
+    loading="lazy"
+    class="grayscale contrast-[1.2] invert opacity-80 pointer-events-none">
+  </iframe>
+
+  <!-- CARD -->
+  <div class="absolute bottom-6 left-6 bg-card/90 backdrop-blur-md p-4 rounded-2xl border border-border shadow-xl max-w-sm z-20">
+    <h4 class="font-bold text-primary mb-1 flex items-center gap-2">
+      <iconify-icon icon="lucide:map-pin"></iconify-icon> Find Us Here
+    </h4>
+    <p class="text-xs text-muted-foreground">
+      Sarjapur Road, Opposite Wipro Gate, Bangalore. Click the map to get directions.
+    </p>
+  </div>
+
+</section>
+
+  <!-- Contact & Reservation -->
+  <section id="contact" class="py-24 max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16">
+    <div class="space-y-12">
+      <div class="space-y-4">
+        <h2 class="text-5xl font-heading font-bold">Connect With Us</h2>
+        <p class="text-muted-foreground">We are located in the heart of Sarjapur Road, bringing the authentic taste of Tamil Nadu to your neighborhood.</p>
+      </div>
+      
+      <div class="space-y-8">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <iconify-icon icon="lucide:map-pin" class="text-primary text-2xl"></iconify-icon>
+          </div>
+          <div>
+            <h4 class="font-bold mb-1">Address</h4>
+            <p class="text-muted-foreground text-sm">123, Sarjapur Main Road, Opposite Wipro Gate, Bangalore - 560035</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <iconify-icon icon="lucide:phone" class="text-primary text-2xl"></iconify-icon>
+          </div>
+          <div>
+            <h4 class="font-bold mb-1">Phone & WhatsApp</h4>
+            <p class="text-foreground font-bold text-lg">+91 82963 86428</p>
+            <a href="https://wa.me/918296386428" target="_blank" class="text-primary text-sm font-bold flex items-center gap-1 hover:underline">Chat on WhatsApp <iconify-icon icon="lucide:external-link"></iconify-icon></a>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <iconify-icon icon="lucide:clock" class="text-primary text-2xl"></iconify-icon>
+          </div>
+          <div>
+            <h4 class="font-bold mb-1">Hours</h4>
+            <p class="text-muted-foreground text-sm">Mon - Sun: 8:00 AM - 11:00 PM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-card border border-border p-8 rounded-3xl shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16"></div>
+      <h3 class="text-2xl font-heading font-bold mb-6">Reserve a Table</h3>
+     <form class="space-y-4" id="reservationForm">
+
+  <div class="grid grid-cols-2 gap-4">
+    
+    <div class="space-y-1">
+      <label class="text-xs uppercase tracking-widest font-bold opacity-50">Full Name</label>
+      <input 
+        type="text" 
+        placeholder="Your Name"
+        required
+        class="w-full bg-secondary border border-border rounded-xl px-4 py-3 focus:border-primary outline-none text-sm transition-all">
+    </div>
+
+   <div class="space-y-1">
+        <label class="text-xs uppercase tracking-widest font-bold opacity-50">Phone</label>
+        <input 
+         type="tel"
+        placeholder="Enter 10 digit number"
+        required
+        maxlength="10"
+        pattern="[0-9]{10}"
+        inputmode="numeric"
+        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,10)"
+        title="Enter exactly 10 digits"
+        class="w-full bg-secondary border border-border rounded-xl px-4 py-3 focus:border-primary outline-none text-sm transition-all">
+    </div>
+
+  </div>
+
+  <div class="space-y-1">
+    <label class="text-xs uppercase tracking-widest font-bold opacity-50">Date & Time</label>
+    <input 
+      type="datetime-local"
+      id="reservationDate"
+      required
+      min=""
+      class="w-full bg-secondary border border-border rounded-xl px-4 py-3 focus:border-primary outline-none text-sm transition-all text-primary">
+  </div>
+
+  <div class="space-y-1">
+    <label class="text-xs uppercase tracking-widest font-bold opacity-50">Guests</label>
+    <select 
+      required
+      class="w-full bg-secondary border border-border rounded-xl px-4 py-3 focus:border-primary outline-none text-sm transition-all appearance-none">
+      
+      <option value="">Select Guests</option>
+      <option>2 People</option>
+      <option>4 People</option>
+      <option>6+ People</option>
+    </select>
+  </div>
+
+  <button type="submit" 
+    class="w-full py-4 bg-primary text-background font-bold rounded-xl shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all mt-4 cursor-pointer">
+    CONFIRM RESERVATION
+  </button>
+
+    <!-- 🔥 ANIMATED POPUP MODAL -->
+  <div id="popupOverlay" class="popup-overlay">
+    <div id="popupContainer" class="popup-container">
+      <div id="popupIcon" class="popup-icon">
+        <iconify-icon icon="lucide:check-circle"></iconify-icon>
+      </div>
+      <h2 id="popupTitle" class="popup-title"></h2>
+      <p id="popupMessage" class="popup-message"></p>
+      <button id="popupBtn" class="popup-btn">Got it!</button>
+    </div>
+  </div>
+
+</form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-secondary/50 border-t border-border py-12">
+    <div class="max-w-7xl mx-auto px-6 text-center space-y-8">
+      <div class="flex items-center justify-center gap-2">
+        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+          <span class="text-background font-heading font-bold text-sm">TK</span>
+        </div>
+        <h2 class="text-lg font-heading font-bold tracking-tight text-primary uppercase">Thanjavur Kitchen</h2>
+      </div>
+      <p class="text-muted-foreground text-sm max-w-md mx-auto">Authentic Tamil Nadu flavors served with love since 1982. Join us for a culinary journey through the heart of the South.</p>
+      <div class="flex justify-center gap-8 text-xs uppercase tracking-widest font-bold opacity-70">
+        <a href="#" class="hover:text-primary transition-colors">Privacy Policy</a>
+        <a href="#" class="hover:text-primary transition-colors">Terms of Service</a>
+        <a href="https://wa.me/918296386428" class="hover:text-primary transition-colors">WhatsApp</a>
+      </div>
+      <p class="text-[10px] text-muted-foreground uppercase tracking-[0.2em] pt-4">© 2024 Thanjavur Kitchen. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/918296386428" target="_blank" class="fixed bottom-8 right-8 z-[60] bg-[#25D366] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform">
+    <iconify-icon icon="lucide:message-circle" class="text-3xl"></iconify-icon>
+  </a>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // 🎯 Parallax effect (unchanged)
+  window.addEventListener('mousemove', (e) => {
+    const moveX = (e.clientX - window.innerWidth / 2) / 50;
+    const moveY = (e.clientY - window.innerHeight / 2) / 50;
+    document.querySelectorAll('.animate-bounce, .animate-pulse').forEach(el => {
+      el.style.transform = `translate(${moveX}px, ${moveY}px)`;
+    });
+  });
+
+  // 🎯 Smooth scroll (unchanged)
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  // 🔥 ANIMATED POPUP FUNCTIONS
+  const popupOverlay = document.getElementById('popupOverlay');
+  const popupContainer = document.getElementById('popupContainer');
+  const popupIcon = document.getElementById('popupIcon');
+  const popupTitle = document.getElementById('popupTitle');
+  const popupMessage = document.getElementById('popupMessage');
+  const popupBtn = document.getElementById('popupBtn');
+
+  // 🔥 BLOCK PAST DATE SELECTION
+    const dateInput = document.getElementById("reservationDate");
+
+    if (dateInput) {
+      const now = new Date();
+  // Format to YYYY-MM-DDTHH:MM
+      const formatted = now.toISOString().slice(0,16);
+      dateInput.min = formatted;
+    }
+
+  function showPopup(type, title, message) {
+    popupContainer.className = `popup-container ${type}`;
+    popupIcon.innerHTML = type === 'success' ? 
+      '<iconify-icon icon="lucide:check-circle"></iconify-icon>' : 
+      '<iconify-icon icon="lucide:x-circle"></iconify-icon>';
+    popupTitle.textContent = title;
+    popupMessage.textContent = message;
+    
+    popupOverlay.classList.add('show');
+    
+    // Shake animation for errors
+    if (type === 'error') {
+      setTimeout(() => popupContainer.classList.add('shake'), 200);
+      setTimeout(() => popupContainer.classList.remove('shake'), 800);
+    }
+  }
+
+  function hidePopup() {
+    popupOverlay.classList.remove('show');
+  }
+
+  // Close popup on button click
+  popupBtn.addEventListener('click', hidePopup);
+  popupOverlay.addEventListener('click', (e) => {
+    if (e.target === popupOverlay) hidePopup();
+  });
+
+  // 🔥 BACKEND INTEGRATION WITH ANIMATED POPUP (NO IMPACT ON BACKEND)
+  const form = document.querySelector('#reservationForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Disable button during submission
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<iconify-icon icon="lucide:loader-2" class="animate-spin mr-2 inline w-5 h-5"></iconify-icon>Processing...';
+      submitBtn.disabled = true;
+
+      // 🧠 GET FORM VALUES
+      const name = form.querySelector("input[type='text']").value;
+      const phone = form.querySelector("input[type='tel']").value;
+      const dateTime = form.querySelector("input[type='datetime-local']").value;
+      const guests = form.querySelector("select").value;
+
+      const data = { name, phone, dateTime, guests };
+
+      try {
+        const response = await fetch("http://localhost:8080/api/reservations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+          showPopup('success', '🎉 Reservation Confirmed!', 
+            `Thank you ${name}! Your table for ${guests} is booked for ${new Date(dateTime).toLocaleString('en-IN')}. We'll call you to confirm.`);
+          form.reset();
+        } else {
+          throw new Error(`Server responded with ${response.status}`);
+        }
+      } catch (error) {
+        console.error(error);
+        showPopup('error', '⚠️ Booking Failed', 
+          'Please check your connection or try again. You can also WhatsApp us directly!');
+      } finally {
+        // Re-enable button
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+  }
+});
+</script>
+</body></html>
